@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DataPeople — Система управления человеческим капиталом</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;600;700&family=Nunito:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #FFF0F5;
+            --bg-elevated: #FFFFFF;
+            --bg-card: #FFFFFF;
+            --bg-soft: linear-gradient(135deg, #FFF0F5, #FFE4F0);
+            --text: #4A4A4A;
+            --text-muted: #7A7A7A;
+            --primary: #FF69B4;
+            --accent: #FF1493;
+            --secondary: #FFB6C1;
+            --accent-glow: rgba(255, 105, 180, 0.15);
+            --green: #5EE0A0;
+            --gradient: linear-gradient(135deg, #FF69B4, #FF1493);
+            --gradient-soft: linear-gradient(135deg, #FFF0F5, #FFE4F0);
+            --shadow: 0 8px 32px rgba(255, 105, 180, 0.15);
+            --shadow-hover: 0 16px 48px rgba(255, 105, 180, 0.25);
+            --heading: 'Comfortaa', sans-serif;
+            --body: 'Nunito', sans-serif;
+            --radius: 16px;
+            --radius-btn: 12px;
+            --radius-section: 24px;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--body);
+            line-height: 1.6;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .ambient {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            filter: blur(150px);
+            opacity: 0.15;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .ambient--1 { top: -200px; right: -100px; background: var(--primary); }
+        .ambient--2 { bottom: -200px; left: -200px; background: var(--secondary); }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 32px;
+        }
+
+        /* NAV */
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 100;
+            padding: 20px 0;
+            backdrop-filter: blur(20px);
+            background: rgba(255, 240, 245, 0.85);
+            box-shadow: 0 2px 20px rgba(255, 105, 180, 0.08);
+            transition: all 0.3s ease;
+        }
+        nav .container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .logo {
+            font-family: var(--heading);
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text);
+            text-decoration: none;
+        }
+        .logo span {
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .nav-links {
+            display: flex;
+            gap: 28px;
+        }
+        .nav-links a {
+            font-family: var(--body);
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        .nav-links a:hover { color: var(--accent); }
+        .nav-cta {
+            padding: 10px 28px;
+            background: var(--gradient);
+            color: #FFFFFF;
+            font-family: var(--body);
+            font-size: 14px;
+            font-weight: 700;
+            border-radius: var(--radius-btn);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            border: none;
+        }
+        .nav-cta:hover {
+            box-shadow: var(--shadow-hover);
+            transform: translateY(-2px);
+        }
+
+        /* HERO */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            padding: 140px 0 100px;
+        }
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 80px;
+            align-items: center;
+        }
+        .hero-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--heading);
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--accent);
+            margin-bottom: 32px;
+            opacity: 0;
+            animation: fadeUp 0.8s ease 0.2s forwards;
+        }
+        .hero-label::before {
+            content: '';
+            width: 8px; height: 8px;
+            background: var(--gradient);
+            border-radius: 50%;
+            animation: pulse 2s ease infinite;
+        }
+        .hero h1 {
+            font-family: var(--heading);
+            font-size: clamp(42px, 5.5vw, 64px);
+            line-height: 1.15;
+            color: var(--text);
+            margin-bottom: 28px;
+            opacity: 0;
+            animation: fadeUp 0.8s ease 0.35s forwards;
+        }
+        .hero h1 .highlight {
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero-desc {
+            font-size: 18px;
+            color: var(--text-muted);
+            line-height: 1.7;
+            max-width: 480px;
+            margin-bottom: 44px;
+            opacity: 0;
+            animation: fadeUp 0.8s ease 0.5s forwards;
+        }
+        .hero-actions {
+            display: flex;
+            gap: 16px;
+            opacity: 0;
+            animation: fadeUp 0.8s ease 0.65s forwards;
+        }
+        .btn-primary {
+            padding: 16px 40px;
+            background: var(--gradient);
+            color: #FFFFFF;
+            font-family: var(--body);
+            font-size: 16px;
+            font-weight: 700;
+            border: none;
+            border-radius: var(--radius-btn);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+        .btn-primary svg { transition: transform 0.3s ease; }
+        .btn-primary:hover svg { transform: translateX(3px); }
+
+        /* DASHBOARD MOCK */
+        .hero-visual {
+            position: relative;
+            opacity: 0;
+            animation: fadeUp 0.8s ease 0.5s forwards;
+        }
+        .dashboard-mock {
+            background: var(--bg-elevated);
+            border: 2px solid var(--secondary);
+            border-radius: var(--radius);
+            padding: 28px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+        .dashboard-mock::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: var(--gradient);
+            border-radius: 16px 16px 0 0;
+        }
+        .dash-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        .dash-title {
+            font-family: var(--heading);
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+        }
+        .dash-badge {
+            font-size: 11px;
+            padding: 4px 12px;
+            background: rgba(94, 224, 160, 0.15);
+            color: var(--green);
+            border-radius: 100px;
+            font-weight: 700;
+        }
+        .dash-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .metric {
+            background: var(--gradient-soft);
+            border-radius: var(--radius-btn);
+            padding: 18px;
+            border: 1px solid rgba(255, 182, 193, 0.3);
+        }
+        .metric-label {
+            font-family: var(--heading);
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 8px;
+        }
+        .metric-value {
+            font-family: var(--heading);
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text);
+        }
+        .metric-change {
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 4px;
+        }
+        .metric-change.up { color: var(--green); }
+        .metric-change.down { color: var(--accent); }
+
+        .chart-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            height: 80px;
+            padding: 16px 0;
+        }
+        .chart-bar {
+            flex: 1;
+            background: var(--gradient);
+            border-radius: 6px 6px 0 0;
+            animation: barGrow 1.2s ease forwards;
+            transform-origin: bottom;
+            opacity: 0.75;
+        }
+        .chart-bar:hover { opacity: 1; }
+        @keyframes barGrow {
+            from { transform: scaleY(0); }
+            to { transform: scaleY(1); }
+        }
+
+        .floating-card {
+            position: absolute;
+            background: var(--bg-elevated);
+            border: 1px solid var(--secondary);
+            border-radius: var(--radius-btn);
+            padding: 14px 18px;
+            font-size: 13px;
+            box-shadow: var(--shadow);
+            animation: float 6s ease-in-out infinite;
+        }
+        .floating-card--rec {
+            bottom: -20px;
+            left: -30px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .rec-dot {
+            width: 10px; height: 10px;
+            border-radius: 50%;
+            background: var(--gradient);
+            box-shadow: 0 0 12px rgba(255, 105, 180, 0.4);
+            animation: pulse 1.5s ease infinite;
+        }
+        .floating-card--retention {
+            top: -16px;
+            right: -20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .retention-icon {
+            width: 32px; height: 32px;
+            border-radius: 8px;
+            background: rgba(94, 224, 160, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--green);
+            font-size: 16px;
+        }
+
+        /* SECTIONS */
+        section {
+            padding: 100px 0;
+            position: relative;
+            z-index: 1;
+        }
+        .section-label {
+            font-family: var(--heading);
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: var(--accent);
+            margin-bottom: 20px;
+        }
+        .section-title {
+            font-family: var(--heading);
+            font-size: clamp(32px, 4vw, 48px);
+            line-height: 1.15;
+            margin-bottom: 20px;
+            color: var(--text);
+        }
+        .section-title .highlight {
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .section-desc {
+            font-size: 17px;
+            color: var(--text-muted);
+            max-width: 520px;
+            line-height: 1.7;
+        }
+
+        /* FEATURES */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 64px;
+        }
+        .feature-card {
+            background: var(--bg-elevated);
+            border: 1px solid rgba(255, 182, 193, 0.25);
+            border-radius: var(--radius);
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: default;
+            box-shadow: var(--shadow);
+        }
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--secondary);
+        }
+        .feature-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: var(--gradient);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .feature-card:hover::after { opacity: 1; }
+        .feature-icon {
+            width: 56px; height: 56px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+            font-size: 26px;
+            background: var(--gradient-soft);
+        }
+        .feature-card h3 {
+            font-family: var(--heading);
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--text);
+        }
+        .feature-card p {
+            font-size: 15px;
+            color: var(--text-muted);
+            line-height: 1.65;
+        }
+        .feature-stat {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 20px;
+            padding: 6px 14px;
+            background: var(--gradient-soft);
+            border-radius: 100px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        /* INTEGRATIONS */
+        .integrations-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 24px;
+            flex-wrap: wrap;
+            margin-top: 48px;
+        }
+        .integration-logo {
+            font-family: var(--heading);
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-muted);
+            padding: 18px 32px;
+            background: var(--bg-elevated);
+            border-radius: var(--radius-btn);
+            border: 2px solid rgba(255, 182, 193, 0.25);
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+        .integration-logo:hover {
+            color: var(--accent);
+            border-color: var(--secondary);
+            transform: translateY(-2px);
+        }
+
+        /* TIMELINE */
+        .timeline-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            margin-top: 64px;
+        }
+        .timeline-step {
+            background: var(--bg-elevated);
+            border: 1px solid rgba(255, 182, 193, 0.25);
+            border-radius: var(--radius);
+            padding: 40px 32px;
+            text-align: center;
+            flex: 1;
+            max-width: 300px;
+            box-shadow: var(--shadow);
+        }
+        .timeline-step h3 {
+            font-family: var(--heading);
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 12px;
+        }
+        .timeline-step p {
+            font-size: 14px;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+        .timeline-number {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            background: var(--gradient);
+            color: white;
+            font-family: var(--heading);
+            font-weight: 700;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+        }
+        .timeline-connector {
+            width: 40px;
+            height: 2px;
+            background: var(--secondary);
+            margin-top: 58px;
+            flex-shrink: 0;
+        }
+
+        /* STATS BAND */
+        .stats-band { padding: 80px 0; }
+        .stats-row-wrapper {
+            background: var(--bg-elevated);
+            border: 2px solid var(--secondary);
+            border-radius: var(--radius-section);
+            padding: 60px 40px;
+            box-shadow: var(--shadow);
+        }
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 40px;
+            text-align: center;
+        }
+        .stat-item h3 {
+            font-family: var(--heading);
+            font-size: clamp(36px, 5vw, 56px);
+            font-weight: 700;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+        .stat-item p {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        /* TESTIMONIAL / CASE STUDY */
+        .testimonial-section {
+            background: var(--bg-elevated);
+            border-radius: var(--radius-section);
+            max-width: 1200px;
+            margin: 0 auto;
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(255, 182, 193, 0.2);
+        }
+        .testimonial-inner { padding: 80px 60px; }
+        .testimonial-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 80px;
+            align-items: center;
+        }
+        .quote-mark {
+            font-family: var(--heading);
+            font-size: 100px;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 0.8;
+            opacity: 0.4;
+            margin-bottom: -16px;
+        }
+        .testimonial-text {
+            font-family: var(--heading);
+            font-size: clamp(22px, 2.5vw, 30px);
+            line-height: 1.4;
+            color: var(--text);
+            margin-bottom: 32px;
+        }
+        .testimonial-text .highlight {
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+        .author-avatar {
+            width: 52px; height: 52px;
+            border-radius: 50%;
+            background: var(--gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--heading);
+            font-size: 18px;
+            color: white;
+            font-weight: 700;
+        }
+        .author-name {
+            font-family: var(--heading);
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--text);
+        }
+        .author-role {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+        .testimonial-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .t-stat {
+            background: var(--gradient-soft);
+            border: 1px solid rgba(255, 182, 193, 0.3);
+            border-radius: var(--radius);
+            padding: 32px;
+            text-align: center;
+        }
+        .t-stat-value {
+            font-family: var(--heading);
+            font-size: 44px;
+            font-weight: 700;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+        .t-stat-label {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        .mini-cases {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 40px;
+        }
+        .mini-case {
+            background: var(--gradient-soft);
+            border: 1px solid rgba(255, 182, 193, 0.3);
+            border-radius: var(--radius);
+            padding: 28px 32px;
+            text-align: center;
+            flex: 1;
+            max-width: 300px;
+        }
+        .mini-case-value {
+            font-family: var(--heading);
+            font-size: 36px;
+            font-weight: 700;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 6px;
+        }
+        .mini-case-label {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* ROI CALCULATOR */
+        .roi-card {
+            background: var(--bg-elevated);
+            border: 2px solid var(--secondary);
+            border-radius: var(--radius-section);
+            padding: 60px;
+            box-shadow: var(--shadow);
+            margin-top: 48px;
+            position: relative;
+            overflow: hidden;
+        }
+        .roi-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: var(--gradient);
+        }
+        .roi-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: start;
+        }
+        .roi-results {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .roi-result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            background: var(--gradient-soft);
+            border-radius: var(--radius-btn);
+            border: 1px solid rgba(255, 182, 193, 0.3);
+        }
+        .roi-result-label {
+            font-family: var(--heading);
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+        .roi-result-value {
+            font-family: var(--heading);
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        /* FORM */
+        .cta-section { padding: 120px 0; }
+        .cta-wrapper {
+            max-width: 680px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        .cta-wrapper .section-title { margin-bottom: 16px; }
+        .cta-wrapper .section-desc { margin: 0 auto 48px; }
+        .form-card {
+            background: var(--bg-elevated);
+            border: 2px solid var(--secondary);
+            border-radius: 20px;
+            padding: 48px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+        .form-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: var(--gradient);
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        .form-group { text-align: left; }
+        .form-group.full { grid-column: 1 / -1; }
+        .form-group label {
+            display: block;
+            font-family: var(--heading);
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 14px 18px;
+            background: var(--bg);
+            border: 2px solid rgba(255, 182, 193, 0.4);
+            border-radius: var(--radius-btn);
+            color: var(--text);
+            font-family: var(--body);
+            font-size: 15px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+        .form-group input::placeholder { color: rgba(122, 122, 122, 0.5); }
+        .form-group input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+        .form-submit {
+            width: 100%;
+            padding: 18px;
+            margin-top: 8px;
+            background: var(--gradient);
+            color: #FFFFFF;
+            font-family: var(--body);
+            font-size: 16px;
+            font-weight: 700;
+            border: none;
+            border-radius: var(--radius-btn);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .form-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+        .form-note {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 16px;
+        }
+        .btn-secondary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 28px;
+            border: 2px solid var(--accent);
+            color: var(--accent);
+            border-radius: var(--radius-btn);
+            font-family: var(--body);
+            font-weight: 700;
+            font-size: 14px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            background: transparent;
+        }
+        .btn-secondary:hover {
+            background: var(--gradient-soft);
+            transform: translateY(-2px);
+        }
+
+        /* MASCOT */
+        .mascot {
+            position: fixed;
+            bottom: 28px; right: 28px;
+            z-index: 90;
+            font-size: 64px;
+            width: 120px; height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-elevated);
+            border: 2px solid var(--secondary);
+            border-radius: 50%;
+            box-shadow: var(--shadow);
+            animation: mascotFloat 4s ease-in-out infinite;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .mascot:hover {
+            transform: scale(1.1);
+            box-shadow: var(--shadow-hover);
+        }
+        .mascot-tooltip {
+            position: absolute;
+            bottom: 130px; right: 0;
+            background: var(--bg-elevated);
+            border: 2px solid var(--secondary);
+            border-radius: var(--radius);
+            padding: 14px 20px;
+            font-family: var(--heading);
+            font-size: 14px;
+            color: var(--text);
+            white-space: nowrap;
+            box-shadow: var(--shadow);
+            opacity: 0;
+            transform: translateY(8px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+        .mascot:hover .mascot-tooltip { opacity: 1; transform: translateY(0); }
+        @keyframes mascotFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* FOOTER */
+        footer {
+            padding: 40px 0;
+            border-top: 2px solid rgba(255, 182, 193, 0.2);
+        }
+        footer .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .footer-copy { font-size: 13px; color: var(--text-muted); }
+        .footer-links { display: flex; gap: 28px; }
+        .footer-links a {
+            font-size: 13px;
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        .footer-links a:hover { color: var(--accent); }
+
+        /* ANIMATIONS */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* RESPONSIVE */
+        @media (max-width: 900px) {
+            .hero-grid { grid-template-columns: 1fr; gap: 48px; }
+            .hero-visual { order: -1; }
+            .features-grid { grid-template-columns: 1fr; }
+            .stats-row { grid-template-columns: repeat(2, 1fr); gap: 32px; }
+            .testimonial-grid { grid-template-columns: 1fr; gap: 48px; }
+            .testimonial-stats { order: -1; }
+            .form-row { grid-template-columns: 1fr; }
+            .testimonial-inner { padding: 48px 32px; }
+            .roi-grid { grid-template-columns: 1fr; gap: 32px; }
+            .roi-card { padding: 32px; }
+            .timeline-row { flex-direction: column; align-items: center; gap: 16px; }
+            .timeline-connector { width: 2px; height: 24px; margin-top: 0; }
+            .nav-links { display: none !important; }
+            .mini-cases { flex-direction: column; align-items: center; }
+        }
+        @media (max-width: 600px) {
+            .container { padding: 0 20px; }
+            section { padding: 80px 0; }
+            .dashboard-mock { padding: 20px; }
+            .dash-metrics { grid-template-columns: 1fr; }
+            .stats-row { grid-template-columns: 1fr; }
+            .stats-row-wrapper { padding: 40px 24px; }
+            .form-card { padding: 28px; }
+            .floating-card { display: none; }
+            footer .container { flex-direction: column; gap: 16px; text-align: center; }
+            .mascot { width: 80px; height: 80px; font-size: 40px; bottom: 16px; right: 16px; }
+            .testimonial-inner { padding: 32px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient ambient--1"></div>
+    <div class="ambient ambient--2"></div>
+
+    <!-- NAV -->
+    <nav>
+        <div class="container">
+            <a href="#" class="logo">Data<span>People</span></a>
+            <div class="nav-links">
+                <a href="#features">Возможности</a>
+                <a href="#case">Кейс Росатом</a>
+                <a href="#roi">ROI</a>
+                <a href="#pricing">Цены</a>
+            </div>
+            <a href="#contact" class="nav-cta">Оставить заявку</a>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="container">
+            <div class="hero-grid">
+                <div class="hero-content">
+                    <div class="hero-label">Система управления человеческим капиталом</div>
+                    <h1>Знайте, кого <span class="highlight">удержать</span> и как это сделать</h1>
+                    <p class="hero-desc">Выявляем зоны риска в командах и даём 3–5 конкретных рекомендаций по каждой. Средний ROI x6: первые результаты за 2 недели, –34% текучести, экономия миллионов на замене сотрудников.</p>
+                    <div class="hero-actions">
+                        <a href="#roi" class="btn-primary">
+                            Рассчитать экономию
+                            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </a>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="dashboard-mock">
+                        <div class="dash-header">
+                            <span class="dash-title">Обзор команды</span>
+                            <span class="dash-badge">Live</span>
+                        </div>
+                        <div class="dash-metrics">
+                            <div class="metric">
+                                <div class="metric-label">Текучесть</div>
+                                <div class="metric-value">4.2%</div>
+                                <div class="metric-change up">↓ 2.1%</div>
+                            </div>
+                            <div class="metric">
+                                <div class="metric-label">eNPS</div>
+                                <div class="metric-value">67</div>
+                                <div class="metric-change up">↑ 12</div>
+                            </div>
+                            <div class="metric">
+                                <div class="metric-label">Риск-зоны</div>
+                                <div class="metric-value">3</div>
+                                <div class="metric-change down">отдела</div>
+                            </div>
+                        </div>
+                        <div class="chart-bars" id="chartBars"></div>
+                    </div>
+                    <div class="floating-card floating-card--rec">
+                        <span class="rec-dot"></span>
+                        <span>Рекомендация: <strong style="color:var(--accent)">Отдел продаж</strong></span>
+                    </div>
+                    <div class="floating-card floating-card--retention">
+                        <span class="retention-icon">↑</span>
+                        <span>Retention <strong style="color:var(--green)">+18%</strong></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PHOTO -->
+    <section class="photo-section" style="padding: 0 32px 80px;">
+        <div class="container" style="padding:0;">
+            <div class="reveal" style="border-radius: var(--radius-section); overflow: hidden; box-shadow: var(--shadow);">
+                <img src="images/team-hero.png" alt="Команда DataPeople за работой" style="width:100%; height:auto; display:block;">
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features">
+        <div class="container">
+            <div class="reveal">
+                <div class="section-label">Возможности</div>
+                <div class="section-title">Не просто аналитика — <span class="highlight">система действий</span></div>
+                <p class="section-desc">DataPeople показывает не только что происходит, но и почему — и что с этим делать.</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card reveal">
+                    <div class="feature-icon">💰</div>
+                    <h3>Экономия на текучке</h3>
+                    <p>Замена сотрудника стоит 6–9 месячных зарплат. DataPeople выявляет зоны риска и помогает удержать людей до того, как они примут решение уйти.</p>
+                    <div class="feature-stat">
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7l6 6 6-6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" transform="rotate(180 7 7)"/></svg>
+                        до 34% снижение текучести
+                    </div>
+                </div>
+                <div class="feature-card reveal">
+                    <div class="feature-icon">🔮</div>
+                    <h3>Прогноз на 90 дней</h3>
+                    <p>ML-модели анализируют десятки сигналов и выявляют зоны риска в подразделениях за 90 дней до роста текучести. Точность прогноза — 84%.</p>
+                    <div class="feature-stat">
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.5"/><path d="M7 4v3l2 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                        84% точность на 90-дневном горизонте
+                    </div>
+                </div>
+                <div class="feature-card reveal">
+                    <div class="feature-icon">📊</div>
+                    <h3>Факторы риска</h3>
+                    <p>Увидьте не только ЧТО происходит, но и ПОЧЕМУ люди уходят. Экран факторов риска показывает корневые причины для каждого подразделения: переработки, зарплата, карьера, конфликты.</p>
+                    <div class="feature-stat">
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M4 9l2-3 2 2 3-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        самый посещаемый экран продукта
+                    </div>
+                </div>
+                <div class="feature-card reveal">
+                    <div class="feature-icon">🎯</div>
+                    <h3>Движок рекомендаций</h3>
+                    <p>3–5 конкретных действий для руководителя по каждой зоне риска: перевод в другую команду, пересмотр зарплаты, разговор с менеджером, корректировка нагрузки.</p>
+                    <div class="feature-stat">
+                        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1l1.5 4.5H13l-3.5 2.5L11 13 7 10 3 13l1.5-5L1 5.5h4.5z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+                        3–5 действий на зону риска
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- WHY DATAPEOPLE -->
+    <section id="pricing">
+        <div class="container">
+            <div class="reveal">
+                <div class="section-label">Почему DataPeople</div>
+                <div class="section-title">Российское решение <span class="highlight">мирового уровня</span></div>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card reveal">
+                    <div class="feature-icon">🇷🇺</div>
+                    <h3>Российские серверы</h3>
+                    <p>Данные хранятся в РФ, полное соответствие 152-ФЗ. Подходит для государственных корпораций и банков.</p>
+                </div>
+                <div class="feature-card reveal">
+                    <div class="feature-icon">🔗</div>
+                    <h3>Интеграция с 1С:ЗУП</h3>
+                    <p>Полная двусторонняя интеграция. Подключение за 3 дня, 94% полей маппятся автоматически нейросетевым классификатором.</p>
+                </div>
+                <div class="feature-card reveal">
+                    <div class="feature-icon">💎</div>
+                    <h3>Доступная цена</h3>
+                    <p>От 350 ₽/сотрудник/мес — в 2.5 раза доступнее зарубежных аналогов. При 3 000 сотрудников разница — почти 20 млн ₽/год.</p>
+                </div>
+                <div class="feature-card reveal">
+                    <div class="feature-icon">⚡</div>
+                    <h3>2 недели до результатов</h3>
+                    <p>3 дня на подключение данных + 1 неделя на обучение моделей + 3–4 дня на калибровку. Не месяцы — недели.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- INTEGRATIONS -->
+    <section style="padding: 40px 0 80px;">
+        <div class="container">
+            <div class="reveal" style="text-align:center;">
+                <div class="section-label">Интеграции</div>
+                <div class="section-title">Подключается к вашим системам <span class="highlight">за 3 дня</span></div>
+            </div>
+            <div class="integrations-row reveal">
+                <div class="integration-logo">1С:ЗУП</div>
+                <div class="integration-logo">SAP HR</div>
+                <div class="integration-logo">Bitrix24</div>
+                <div class="integration-logo">Slack</div>
+                <div class="integration-logo">Email</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- IMPLEMENTATION TIMELINE -->
+    <section>
+        <div class="container">
+            <div class="reveal" style="text-align:center;">
+                <div class="section-label">Внедрение</div>
+                <div class="section-title"><span class="highlight">2 недели</span> до первых результатов</div>
+            </div>
+            <div class="timeline-row reveal">
+                <div class="timeline-step">
+                    <div class="timeline-number">1</div>
+                    <h3>3 дня</h3>
+                    <p>Подключение данных из 1С:ЗУП или SAP HR. 94% полей маппятся автоматически.</p>
+                </div>
+                <div class="timeline-connector"></div>
+                <div class="timeline-step">
+                    <div class="timeline-number">2</div>
+                    <h3>1 неделя</h3>
+                    <p>Обучение моделей на ваших данных. Первые зоны риска уже видны.</p>
+                </div>
+                <div class="timeline-connector"></div>
+                <div class="timeline-step">
+                    <div class="timeline-number">3</div>
+                    <h3>3–4 дня</h3>
+                    <p>Калибровка и запуск рекомендаций. Вы получаете работающую систему.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- STATS -->
+    <section class="stats-band">
+        <div class="container">
+            <div class="stats-row-wrapper">
+                <div class="stats-row">
+                    <div class="stat-item reveal">
+                        <h3>78</h3>
+                        <p>Компаний-клиентов</p>
+                    </div>
+                    <div class="stat-item reveal">
+                        <h3>–34%</h3>
+                        <p>Снижение текучести</p>
+                    </div>
+                    <div class="stat-item reveal">
+                        <h3>x6</h3>
+                        <p>Средний ROI</p>
+                    </div>
+                    <div class="stat-item reveal">
+                        <h3>2 нед</h3>
+                        <p>До первых результатов</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CASE STUDY: ROSATOM -->
+    <section id="case" style="padding-left:32px;padding-right:32px;">
+        <div class="testimonial-section">
+            <div class="testimonial-inner">
+                <div class="testimonial-grid">
+                    <div class="reveal">
+                        <div class="quote-mark">"</div>
+                        <p class="testimonial-text">За 8 месяцев с DataPeople текучесть в ключевых подразделениях снизилась <span class="highlight">с 18% до 11%</span>, а экономия составила 47 миллионов рублей в год.</p>
+                        <div class="testimonial-author">
+                            <div class="author-avatar">Р</div>
+                            <div>
+                                <div class="author-name">Кейс: Росатом</div>
+                                <div class="author-role">Публичный кейс · Промышленный сектор · 12 000 сотрудников</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="testimonial-stats reveal">
+                        <div class="t-stat">
+                            <div class="t-stat-value">18%→11%</div>
+                            <div class="t-stat-label">Текучесть персонала</div>
+                        </div>
+                        <div class="t-stat">
+                            <div class="t-stat-value">8 мес</div>
+                            <div class="t-stat-label">До результата</div>
+                        </div>
+                        <div class="t-stat">
+                            <div class="t-stat-value">47M ₽</div>
+                            <div class="t-stat-label">Экономия в год</div>
+                        </div>
+                        <div class="t-stat">
+                            <div class="t-stat-value">x6.2</div>
+                            <div class="t-stat-label">ROI проекта</div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Mini case: Tinkoff -->
+                <div class="mini-cases reveal">
+                    <div class="mini-case">
+                        <div class="mini-case-value">23%</div>
+                        <div class="mini-case-label">Кол-центра в зоне выгорания выявлено<br><strong>Тинькофф Страхование</strong></div>
+                    </div>
+                    <div class="mini-case">
+                        <div class="mini-case-value">8M ₽</div>
+                        <div class="mini-case-label">Предотвращённых потерь<br><strong>Тинькофф Страхование</strong></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ROI CALCULATOR -->
+    <section id="roi">
+        <div class="container">
+            <div class="reveal" style="text-align:center;">
+                <div class="section-label">Калькулятор ROI</div>
+                <div class="section-title">Сколько вы <span class="highlight">теряете</span> на текучести?</div>
+                <p class="section-desc" style="margin:0 auto;">Введите данные вашей компании — увидите потери и потенциальную экономию с DataPeople.</p>
+            </div>
+            <div class="roi-card reveal">
+                <div class="roi-grid">
+                    <div class="roi-inputs">
+                        <div class="form-group">
+                            <label for="roiEmployees">Количество сотрудников</label>
+                            <input type="number" id="roiEmployees" placeholder="500" value="500">
+                        </div>
+                        <div class="form-group" style="margin-top:16px;">
+                            <label for="roiSalary">Средняя зарплата, ₽/мес</label>
+                            <input type="number" id="roiSalary" placeholder="80000" value="80000">
+                        </div>
+                        <div class="form-group" style="margin-top:16px;">
+                            <label for="roiAttrition">Текущая текучесть, %</label>
+                            <input type="number" id="roiAttrition" placeholder="18" value="18">
+                        </div>
+                    </div>
+                    <div class="roi-results">
+                        <div class="roi-result-item">
+                            <span class="roi-result-label">Ваши потери в год</span>
+                            <span class="roi-result-value" id="roiLosses">—</span>
+                        </div>
+                        <div class="roi-result-item">
+                            <span class="roi-result-label">Экономия с DataPeople</span>
+                            <span class="roi-result-value" id="roiSavings" style="color:var(--green)">—</span>
+                        </div>
+                        <div class="roi-result-item">
+                            <span class="roi-result-label">Стоимость DataPeople</span>
+                            <span class="roi-result-value" id="roiCost">—</span>
+                        </div>
+                        <div class="roi-result-item" style="background:var(--gradient);border:none;">
+                            <span class="roi-result-label" style="color:rgba(255,255,255,0.8);">ROI</span>
+                            <span class="roi-result-value" id="roiMultiple" style="color:#fff;">—</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA / FORM -->
+    <section class="cta-section" id="contact">
+        <div class="container">
+            <div class="cta-wrapper">
+                <div class="reveal">
+                    <div class="section-label">Начните сегодня</div>
+                    <div class="section-title">Узнайте, сколько вы <span class="highlight">сэкономите</span> за первый квартал</div>
+                    <p class="section-desc">Персональный расчёт ROI + демо на ваших данных. 30 минут.</p>
+                </div>
+                <div class="form-card reveal">
+                    <form id="leadForm" action="https://formspree.io/f/mwvwqpwd" method="POST">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="name">Имя</label>
+                                <input type="text" id="name" name="name" placeholder="Александр" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="company">Компания</label>
+                                <input type="text" id="company" name="company" placeholder="ООО «Ваша Компания»" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="email">Рабочая почта</label>
+                                <input type="email" id="email" name="email" placeholder="alex@company.ru" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="employees">Кол-во сотрудников</label>
+                                <input type="number" id="employees" name="employees" placeholder="500">
+                            </div>
+                        </div>
+                        <input type="hidden" id="hiddenRoiEmployees" name="roi_employees">
+                        <input type="hidden" id="hiddenRoiLosses" name="roi_losses">
+                        <input type="hidden" id="hiddenRoiSavings" name="roi_savings">
+                        <input type="hidden" id="hiddenRoiMultiple" name="roi_multiple">
+                        <button type="submit" class="form-submit">Оставить заявку</button>
+                        <p class="form-note">Бесплатная демонстрация · Без обязательств · Ответим за 24 часа</p>
+                    </form>
+                    <div style="margin-top: 24px; padding-top: 24px; border-top: 1px solid rgba(255, 182, 193, 0.3); text-align:center;">
+                        <a href="#roi" class="btn-secondary">📄 Скачать бизнес-кейс для руководства</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MASCOT -->
+    <div class="mascot">
+        🦄
+        <div class="mascot-tooltip">Привет! Я Юни, помогу разобраться 💕</div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container">
+            <span class="footer-copy">© 2026 DataPeople. Все права защищены.</span>
+            <div class="footer-links">
+                <a href="#">Политика конфиденциальности</a>
+                <a href="#">Условия использования</a>
+                <a href="mailto:hello@datapeople.ru">hello@datapeople.ru</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Chart bars
+        const bars = document.getElementById('chartBars');
+        const heights = [35, 52, 44, 68, 58, 72, 48, 82, 65, 90, 75, 88];
+        heights.forEach((h, i) => {
+            const bar = document.createElement('div');
+            bar.className = 'chart-bar';
+            bar.style.height = h + '%';
+            bar.style.animationDelay = (i * 0.06) + 's';
+            bars.appendChild(bar);
+        });
+
+        // Scroll reveal
+        const reveals = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry, i) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => entry.target.classList.add('visible'), i * 80);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.15 });
+        reveals.forEach(el => observer.observe(el));
+
+        // ROI Calculator
+        function calcROI() {
+            const emp = parseInt(document.getElementById('roiEmployees').value) || 0;
+            const sal = parseInt(document.getElementById('roiSalary').value) || 0;
+            const att = parseFloat(document.getElementById('roiAttrition').value) || 0;
+
+            const replacementCost = sal * 6;
+            const annualLeavers = Math.round(emp * att / 100);
+            const annualLoss = annualLeavers * replacementCost;
+            const reduction = 0.34;
+            const savings = Math.round(annualLoss * reduction);
+            const dpCost = emp * 350 * 12;
+            const roi = dpCost > 0 ? (savings / dpCost).toFixed(1) : 0;
+
+            document.getElementById('roiLosses').textContent = '₽ ' + annualLoss.toLocaleString('ru-RU');
+            document.getElementById('roiSavings').textContent = '₽ ' + savings.toLocaleString('ru-RU');
+            document.getElementById('roiCost').textContent = '₽ ' + dpCost.toLocaleString('ru-RU') + '/год';
+            document.getElementById('roiMultiple').textContent = 'x' + roi;
+
+            // Sync to hidden form fields
+            document.getElementById('hiddenRoiEmployees').value = emp;
+            document.getElementById('hiddenRoiLosses').value = annualLoss;
+            document.getElementById('hiddenRoiSavings').value = savings;
+            document.getElementById('hiddenRoiMultiple').value = 'x' + roi;
+        }
+        ['roiEmployees', 'roiSalary', 'roiAttrition'].forEach(id => {
+            document.getElementById(id).addEventListener('input', calcROI);
+        });
+        calcROI();
+
+        // Form — submit via Formspree, show feedback
+        document.getElementById('leadForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = this.querySelector('.form-submit');
+            const form = this;
+            btn.textContent = 'Отправка...';
+            btn.disabled = true;
+            fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form),
+                headers: { 'Accept': 'application/json' }
+            }).then(r => {
+                if (r.ok) {
+                    btn.textContent = 'Отправлено ✓';
+                    btn.style.background = 'linear-gradient(135deg, #5EE0A0, #3CC88A)';
+                    form.reset();
+                } else {
+                    btn.textContent = 'Ошибка, попробуйте ещё раз';
+                    btn.style.background = 'linear-gradient(135deg, #FF6B6B, #EE5A5A)';
+                }
+                setTimeout(() => {
+                    btn.textContent = 'Оставить заявку';
+                    btn.style.background = '';
+                    btn.disabled = false;
+                }, 3000);
+            }).catch(() => {
+                btn.textContent = 'Ошибка сети';
+                setTimeout(() => {
+                    btn.textContent = 'Оставить заявку';
+                    btn.style.background = '';
+                    btn.disabled = false;
+                }, 3000);
+            });
+        });
+    </script>
+</body>
+</html>
